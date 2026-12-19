@@ -1,0 +1,16 @@
+{
+  "test_order": "P_D_U",
+  "telemetry_level": "off",
+  "getIp_ispInfo": false,
+  "count_ping": 10,
+  "time_dl_max": 15,
+  "time_ul_max": 15,
+  "time_dlGraceTime": 1.5,
+  "time_ulGraceTime": 3,
+  "time_auto": true,
+  "enable_quirks": true,
+  "xhr_ignoreErrors": 0,
+  "url_dl": "backend/garbage.php",
+  "url_ul": "backend/empty.php",
+  "url_ping": "backend/empty.php"
+}

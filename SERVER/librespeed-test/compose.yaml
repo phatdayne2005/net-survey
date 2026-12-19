@@ -1,0 +1,112 @@
+name: librespeed-test
+
+services:
+  database:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-librespeed}
+      POSTGRES_USER: ${POSTGRES_USER:-librespeed}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init-env.py first}
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+
+  cache:
+    image: redis:8.4-alpine@sha256:0c0e8ac24792a847348f32f0f319315f450ce05b497cc5ca73aaaa60021e3b45
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+
+  api:
+    build: ./server
+    image: librespeed-results-api:local
+    environment:
+      PGHOST: database
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-librespeed}
+      PGUSER: ${POSTGRES_USER:-librespeed}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init-env.py first}
+      REDIS_URL: redis://cache:6379/0
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-900}
+      ANALYTICS_API_KEY: ${ANALYTICS_API_KEY:?Run python scripts/init-env.py first}
+      TEST_POINT_ID: ${TEST_POINT_ID:-vps-demo-01}
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+
+  measurement:
+    image: ghcr.io/librespeed/speedtest:6.3.1@sha256:bc34bf69b6c102b23ab81b6e77beb7cce321fb0d3be33ec6e80edef3e9dd8bab
+    environment:
+      MODE: backend
+      TELEMETRY: "false"
+      DISABLE_IPINFO: "true"
+      WEBPORT: "8080"
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/empty.php"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  web:
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    ports:
+      - "${HTTP_BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./vendor/librespeed:/opt/librespeed:ro
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      measurement:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  database-data:

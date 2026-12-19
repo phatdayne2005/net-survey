@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/librespeed/speedtest",
+  "version": "v6.3.1",
+  "commit": "a820d7cdf1fea13592809966ba845e68efff7ef9",
+  "files": {
+    "speedtest.js": "02a17ff94878fa8e06414649352a9809d3007ac8930b5fbcf19247083cb85197",
+    "speedtest_worker.js": "5a25a82080fd0fbeb1938ead5da3c80a924dea295b5d0d76047984db4c2a42bf",
+    "LICENSE": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  }
+}

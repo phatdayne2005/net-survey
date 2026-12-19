@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143c35">
+  <title>LibreSpeed — Đo thử kết nối</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:,">
+  <script defer src="/speedtest.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">LIBRESPEED / DEMO</span>
+      <h1>Đo thử kết nối<br>đến máy chủ.</h1>
+      <p class="intro">Kiểm tra tốc độ tải xuống, tải lên và độ trễ ngay trên trình duyệt.</p>
+    </header>
+
+    <section class="test-panel" aria-label="Đo tốc độ mạng">
+      <div class="server">Máy chủ đo <strong id="server">—</strong></div>
+      <label class="network-field" for="network-type">Loại mạng đang sử dụng
+        <select id="network-type">
+          <option value="unknown">Chưa xác định</option>
+          <option value="wifi">Wi-Fi</option>
+          <option value="4g">4G</option>
+          <option value="5g">5G</option>
+          <option value="ethernet">Mạng dây</option>
+        </select>
+      </label>
+      <div class="metrics">
+        <article class="metric">
+          <h2>Tải xuống</h2>
+          <div class="value" id="download">—</div>
+          <span class="unit">Mbps</span>
+        </article>
+        <article class="metric">
+          <h2>Tải lên</h2>
+          <div class="value" id="upload">—</div>
+          <span class="unit">Mbps</span>
+        </article>
+        <article class="metric">
+          <h2>Ping</h2>
+          <div class="value" id="ping">—</div>
+          <span class="unit">ms</span>
+        </article>
+        <article class="metric">
+          <h2>Jitter</h2>
+          <div class="value" id="jitter">—</div>
+          <span class="unit">ms</span>
+        </article>
+      </div>
+
+      <progress id="progress" value="0" max="100" aria-label="Tiến độ đo"></progress>
+      <p id="status" role="status" aria-live="polite" data-state="loading">Đang kết nối máy chủ…</p>
+      <div class="actions">
+        <button id="start" type="button" disabled>Bắt đầu đo</button>
+        <button id="stop" type="button" class="secondary" disabled>Dừng</button>
+      </div>
+      <div class="actions pending-actions" id="pending-actions" hidden>
+        <button id="retry-save" type="button">Thử lưu lại</button>
+        <button id="discard-pending" type="button" class="secondary">Bỏ bản chờ</button>
+      </div>
+    </section>
+
+    <p class="note">Phép đo sử dụng dữ liệu mạng. Giữ màn hình sáng và trang này ở phía trước trong lúc đo.</p>
+    <footer>Đo đến máy chủ đang chọn. Ping sử dụng HTTP. <a href="/librespeed-LICENSE">LibreSpeed LGPLv3</a></footer>
+  </main>
+</body>
+</html>
